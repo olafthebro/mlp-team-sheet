@@ -1,0 +1,1418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLP Team Sheet</title>
+<style>
+:root {
+  --ink: #1a1a1f;
+  --muted: #6b6b73;
+  --green: #0b6e4f;
+  --green-bg: #e7f3ee;
+  --amber: #8a5a00;
+  --amber-bg: #fdf1dc;
+  --line: #e3e5ea;
+  --line-strong: #cbd0d8;
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --field: #f8f9fb;
+  --field-line: #ccd1db;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
+  --font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* Shown only when scripts do not run (e.g. iOS Quick Look preview). */
+.noscript-warn {
+  margin: 0; padding: 14px 24px;
+  background: var(--amber-bg); color: var(--amber);
+  border-bottom: 1px solid #f0d9a8;
+  font-size: 14px; line-height: 1.45;
+}
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 14px 24px;
+  background: rgba(255,255,255,0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.brand h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
+.brand .context { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+.top-actions { display: flex; align-items: center; gap: 10px; }
+.save-state { color: var(--muted); font-size: 12px; min-width: 54px; text-align: right; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid var(--line-strong); background: var(--card); color: var(--ink);
+  border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: background .12s, border-color .12s;
+}
+.btn:hover { background: #f1f3f6; }
+.btn:focus-visible, .link:focus-visible, .icon-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+.btn.primary:hover { background: #095c42; }
+.btn.primary[disabled] { opacity: .6; cursor: progress; }
+.btn.small { padding: 5px 10px; font-size: 12.5px; }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn.ghost:hover { background: #eef0f3; color: var(--ink); }
+
+.link { background: none; border: 0; padding: 0; color: var(--green); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+
+/* ---------- tiles ---------- */
+.tiles { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 24px 2px; }
+.tile {
+  display: flex; flex-direction: column; gap: 2px; min-width: 132px; flex: 1 1 132px;
+  padding: 10px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.tile-value { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; }
+.tile-label { font-size: 12px; color: var(--muted); }
+.tile.warn.alert .tile-value { color: var(--amber); }
+
+/* ---------- workspace ---------- */
+.workspace {
+  display: grid; grid-template-columns: minmax(480px, 620px) minmax(0, 1fr);
+  gap: 20px; padding: 16px 24px 48px; align-items: start;
+}
+.editor { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.panel-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 16px; border-bottom: 1px solid var(--line);
+}
+.panel-head h2 { margin: 0; font-size: 14.5px; font-weight: 700; letter-spacing: -0.1px; }
+.panel-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.panel-body.collapsed { display: none; }
+
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field > span { font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: .1px; }
+.field input, .field textarea, .player-row input, .player-row select, .bench-row input, .team-title, .team-note, .tag-select {
+  width: 100%; padding: 7px 9px; border: 1px solid var(--field-line); border-radius: 7px;
+  background: var(--field); font-size: 13.5px;
+}
+.field input:focus, .field textarea:focus, .player-row input:focus, .player-row select:focus,
+.bench-row input:focus, .team-title:focus, .team-note:focus, .tag-select:focus {
+  outline: none; border-color: var(--green); background: #fff; box-shadow: 0 0 0 3px rgba(11,110,79,.12);
+}
+textarea { resize: vertical; line-height: 1.45; }
+.field-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.field-row.two .field { flex: 1 1 180px; }
+
+/* ---------- team cards (editor) ---------- */
+.team-list { gap: 12px; }
+.team-card { border: 1px solid var(--line); border-radius: 9px; background: #fcfcfd; padding: 10px 12px 12px; }
+.team-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.team-num { font-size: 12px; font-weight: 700; color: var(--muted); min-width: 26px; font-variant-numeric: tabular-nums; }
+.team-title { flex: 1 1 auto; font-weight: 600; }
+.tag-select { flex: 0 0 112px; width: 112px; }
+.team-actions { display: flex; gap: 2px; }
+.icon-btn {
+  border: 1px solid transparent; background: transparent; border-radius: 6px;
+  width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--muted); font-size: 14px; line-height: 1;
+}
+.icon-btn:hover { background: #eef0f3; color: var(--ink); }
+.icon-btn.danger:hover { background: #fdecea; color: #b3261e; }
+.icon-btn[disabled] { opacity: .35; cursor: default; }
+
+.player-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 140px 54px; gap: 8px; align-items: center; margin-bottom: 6px; }
+.player-row .slot { font-size: 11.5px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.player-row select.gender { padding: 7px 4px; text-align: center; }
+.player-row.phone-needed input[data-p="phone"] { color: var(--amber); }
+
+.team-note { margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+
+/* ---------- bench editor ---------- */
+.bench-list { gap: 8px; }
+.bench-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px 28px; gap: 8px; align-items: center; }
+
+/* ---------- preview ---------- */
+.preview-pane { position: sticky; top: 74px; min-width: 0; }
+.preview-head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 2px 8px; }
+.preview-head h2 { margin: 0; font-size: 14.5px; font-weight: 700; }
+.preview-meta { font-size: 12px; color: var(--muted); }
+.pages { display: flex; flex-direction: column; gap: 16px; }
+.page-wrap { position: relative; width: 100%; }
+.page {
+  position: absolute; top: 0; left: 0; width: 612px; height: 792px; transform-origin: top left;
+  background: #fff; box-shadow: 0 2px 6px rgba(16,24,40,.10), 0 8px 24px rgba(16,24,40,.10);
+  border: 1px solid #d9dce1; overflow: hidden; color: #1a1a1f;
+}
+.page .pv-title { position: absolute; left: 36px; font-weight: 700; }
+.page .pv-sub { position: absolute; left: 36px; color: #0b6e4f; font-weight: 700; }
+.page .pv-meta { position: absolute; left: 36px; color: #6b6b73; }
+.page .pv-rule { position: absolute; left: 36px; width: 540px; height: 2px; background: #0b6e4f; }
+.pv-card { position: absolute; left: 36px; width: 540px; height: 112px; border: 0.9px solid #d5d7db; border-radius: 4.5px; background: #fff; }
+.pv-chip { position: absolute; right: 8px; top: 6px; height: 12px; line-height: 12px; padding: 0 5px; font-size: 6.8px; font-weight: 700; border-radius: 1px; letter-spacing: .2px; }
+.pv-chip.kim { background: #e7f3ee; color: #0b6e4f; }
+.pv-chip.prop { background: #fdf1dc; color: #8a5a00; }
+.pv-field { position: absolute; background: #f8f9fb; border: 0.6px solid #ccd1db; font-size: 9px; padding: 0 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: flex; align-items: center; }
+.pv-field.title { font-size: 10px; }
+.pv-field.note { background: #fbfbfc; border-color: #e6e6eb; color: #6b6b73; font-size: 7px; }
+.pv-items { position: absolute; left: 36px; width: 540px; background: #f4f9f7; border-left: 2.5px solid #0b6e4f; overflow: hidden; }
+.pv-items h3 { margin: 0; position: absolute; left: 10px; top: 5px; font-size: 9.5px; font-weight: 700; }
+.pv-items .item { position: absolute; left: 10px; right: 10px; font-size: 7.4px; white-space: nowrap; overflow: hidden; }
+.pv-bench { position: absolute; left: 36px; width: 540px; border: 0.9px solid #d5d7db; border-radius: 4.5px; background: #fff; }
+.pv-bench h3 { margin: 0; position: absolute; left: 10px; top: 5px; font-size: 9.5px; font-weight: 700; }
+.pv-footer { position: absolute; right: 36px; bottom: 9px; font-size: 6.8px; color: #6b6b73; }
+
+/* ---------- toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
+  background: #14201c; color: #fff; padding: 10px 16px; border-radius: 9px; font-size: 13px;
+  opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; max-width: 90vw; z-index: 40;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.error { background: #7a1c16; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1180px) {
+  .workspace { grid-template-columns: 1fr; }
+  .preview-pane { position: static; }
+}
+@media (max-width: 640px) {
+  .topbar { padding: 12px 14px; flex-wrap: wrap; }
+  .tiles { padding: 12px 14px 2px; }
+  .workspace { padding: 12px 14px 40px; }
+  .player-row { grid-template-columns: 22px minmax(0, 1fr) 100px 46px; }
+  .bench-row { grid-template-columns: minmax(0, 1fr) 100px 28px; }
+  .team-card-head { flex-wrap: wrap; }
+  .team-title { flex-basis: 100%; order: 3; }
+}
+
+</style>
+</head>
+<body>
+<noscript>
+  <div class="noscript-warn">
+    <strong>This preview is not running the editor.</strong>
+    The file preview on iPad/iPhone (Quick Look) shows the page but never runs its scripts, so the buttons here do nothing.
+    To edit: open this file in Chrome, Edge or Safari on a computer, or open the link in Safari on the iPad/iPhone.
+  </div>
+</noscript>
+<header class="topbar">
+  <div class="brand">
+    <h1>MLP Team Sheet</h1>
+    <p class="context" id="context-line">Team draft and editable PDF export</p>
+  </div>
+  <div class="top-actions">
+    <span class="save-state" id="save-state" aria-live="polite"></span>
+    <button class="btn ghost" id="btn-reset" type="button">Load sample</button>
+    <button class="btn primary" id="btn-export" type="button">Export PDF</button>
+  </div>
+</header>
+
+<section class="tiles" aria-label="Draft summary">
+  <div class="tile"><span class="tile-value" id="tile-teams">0</span><span class="tile-label">Teams</span></div>
+  <div class="tile"><span class="tile-value" id="tile-spots">0</span><span class="tile-label">Players placed</span></div>
+  <div class="tile warn"><span class="tile-value" id="tile-format">0</span><span class="tile-label">Teams without 2 men / 2 women</span></div>
+  <div class="tile"><span class="tile-value" id="tile-phones">0</span><span class="tile-label">Phones needed</span></div>
+  <div class="tile"><span class="tile-value" id="tile-bench">0</span><span class="tile-label">Bench</span></div>
+</section>
+
+<main class="workspace">
+  <div class="editor" id="editor">
+    <section class="panel" id="panel-event">
+      <div class="panel-head">
+        <h2>Event header</h2>
+        <button class="link" id="toggle-event" type="button">Hide</button>
+      </div>
+      <div class="panel-body" id="event-body">
+        <div class="field-row">
+          <label class="field grow"><span>Title</span><input data-ev="title" type="text"></label>
+        </div>
+        <div class="field-row">
+          <label class="field grow"><span>Date, time, venue, courts</span><input data-ev="subtitle" type="text"></label>
+        </div>
+        <div class="field-row">
+          <label class="field grow"><span>Meta line 1</span><input data-ev="meta1" type="text"></label>
+        </div>
+        <div class="field-row">
+          <label class="field grow"><span>Meta line 2</span><input data-ev="meta2" type="text"></label>
+        </div>
+        <div class="field-row">
+          <label class="field grow"><span>Continued page meta</span><input data-ev="meta_continued" type="text"></label>
+        </div>
+        <div class="field-row two">
+          <label class="field grow"><span>Footer venue</span><input data-ev="footer_venue" type="text"></label>
+          <label class="field grow"><span>Footer label</span><input data-ev="footer_label" type="text"></label>
+        </div>
+        <div class="field-row">
+          <label class="field grow"><span>Export file name</span><input data-ev="file_name" type="text" placeholder="team-sheet"></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-teams">
+      <div class="panel-head">
+        <h2>Teams</h2>
+        <button class="btn small" id="btn-add-team" type="button">Add team</button>
+      </div>
+      <div class="panel-body team-list" id="team-list"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Open items</h2>
+      </div>
+      <div class="panel-body">
+        <label class="field grow"><span>Box heading</span><input id="open-items-title" type="text" placeholder="Open items"></label>
+        <label class="field grow"><span>One item per line</span>
+          <textarea id="open-items" rows="5" spellcheck="true"></textarea>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Bench</h2>
+        <button class="btn small" id="btn-add-bench" type="button">Add bench player</button>
+      </div>
+      <div class="panel-body bench-list" id="bench-list"></div>
+    </section>
+  </div>
+
+  <aside class="preview-pane" aria-label="PDF preview">
+    <div class="preview-head">
+      <h2>PDF preview</h2>
+      <span class="preview-meta" id="page-count"></span>
+    </div>
+    <div class="pages" id="pages"></div>
+  </aside>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+window.MLP_STANDALONE = {"seed": null, "storageKey": "mlp-team-sheet-state-v1"};
+</script>
+<script>
+/* MLP Team Sheet - in-browser PDF builder (port of build_pdf.py).
+ *
+ * buildPdf(state) -> Uint8Array (a fillable AcroForm PDF identical in layout
+ * and fields to the Python build_pdf.py output). Works in the browser and in
+ * node (no DOM needed), so it powers the standalone single-file app and is
+ * testable directly.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.MLPPdf = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var PAGE_W = 612, PAGE_H = 792, ML = 36, MR = 36, CONTENT_W = 540;
+  var INK = [0.10, 0.10, 0.12];
+  var MUTED = [0.42, 0.42, 0.45];
+  var GREEN = [0.043, 0.431, 0.310];
+  var GREEN_BG = [0.906, 0.953, 0.933];
+  var AMBER = [0.541, 0.353, 0.0];
+  var AMBER_BG = [0.992, 0.945, 0.863];
+  var CARD_BORDER = [0.835, 0.843, 0.859];
+  var FIELD_FILL = [0.972, 0.976, 0.984];
+  var FIELD_LINE = [0.80, 0.82, 0.86];
+  var NOTE_FILL = [0.985, 0.985, 0.99];
+  var NOTE_LINE = [0.90, 0.90, 0.92];
+  var ITEMS_FILL = [0.957, 0.976, 0.969];
+
+  var TEAM_CARD_H = 112, TEAM_GAP = 5, TEAMS_PER_PAGE = 5;
+  var BENCH_ROWS_PER_COL = 5, BENCH_COLS = 2, BENCH_CAP = 10;
+  var FOOT_Y = 783, BOTTOM_Y = 772;
+
+  // Helvetica / Helvetica-Bold advance widths (per 1000 em) for chars 32..255.
+  var HELV_W = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 333, 556, 556, 556, 556, 260, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 556, 537, 278, 333, 333, 365, 556, 834, 834, 834, 611, 667, 667, 667, 667, 667, 667, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 500, 556, 556, 556, 556, 278, 278, 278, 278, 556, 556, 556, 556, 556, 556, 556, 584, 611, 556, 556, 556, 556, 500, 556, 500];
+  var HEBO_W = [278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 278, 333, 556, 556, 556, 556, 280, 556, 333, 737, 370, 556, 584, 333, 737, 333, 400, 584, 333, 333, 333, 611, 556, 278, 333, 333, 365, 556, 834, 834, 834, 611, 722, 722, 722, 722, 722, 722, 1000, 722, 667, 667, 667, 667, 278, 278, 278, 278, 722, 722, 778, 778, 778, 778, 778, 584, 778, 722, 722, 722, 722, 667, 667, 611, 556, 556, 556, 556, 556, 556, 889, 556, 556, 556, 556, 556, 278, 278, 278, 278, 611, 611, 611, 611, 611, 611, 611, 584, 611, 611, 611, 611, 611, 556, 611, 556];
+
+  var ASCII_MAP = {
+    '\u2018': "'", '\u2019': "'", '\u201c': '"', '\u201d': '"',
+    '\u2013': '-', '\u2014': '-', '\u2026': '...', '\u00a0': ' ',
+    '\u2022': '-', '\u00b7': '-', '\u00d7': 'x'
+  };
+
+  function asciiText(s) {
+    if (s === null || s === undefined) return '';
+    s = String(s);
+    s = s.normalize('NFKD').replace(/\p{M}+/gu, '');
+    s = s.replace(/[\u2018\u2019\u201c\u201d\u2013\u2014\u2026\u00a0\u2022\u00b7\u00d7]/g, function (ch) { return ASCII_MAP[ch]; });
+    var out = '';
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      out += c < 128 ? s[i] : '?';
+    }
+    return out;
+  }
+
+  function textWidth(s, font, size) {
+    s = asciiText(s);
+    var tbl = font === 'hebo' ? HEBO_W : HELV_W;
+    var w = 0;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      w += (c >= 32 && c <= 255) ? tbl[c - 32] : (c === 9 ? 278 : 0);
+    }
+    return w * size / 1000;
+  }
+
+  function fitSize(s, size, maxW, font, minSize) {
+    font = font || 'helv';
+    minSize = minSize === undefined ? 5.2 : minSize;
+    s = asciiText(s);
+    if (!s) return size;
+    var w = textWidth(s, font, size);
+    if (w <= maxW || w === 0) return size;
+    return Math.max(minSize, size * maxW / w);
+  }
+
+  function fmt(n) {
+    var s = (+n).toFixed(4);
+    s = s.replace(/\.?0+$/, '');
+    return s === '' || s === '-0' ? '0' : s;
+  }
+  function rgb(c) { return fmt(c[0]) + ' ' + fmt(c[1]) + ' ' + fmt(c[2]); }
+  function esc(s) { return asciiText(s).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)'); }
+  function Y(y) { return PAGE_H - y; }
+
+  /* ---------------- low-level PDF writer ---------------- */
+  function Writer() { this.objs = [null]; }
+  Writer.prototype.alloc = function () { this.objs.push(null); return this.objs.length - 1; };
+  Writer.prototype.set = function (n, v) { this.objs[n] = v; };
+  Writer.prototype.add = function (v) { var n = this.alloc(); this.objs[n] = v; return n; };
+  Writer.prototype.toString = function () {
+    var chunks = [], len = 0;
+    var offsets = [0], self = this;
+    function push(s) { chunks.push(s); len += s.length; }
+    push('%PDF-1.7\n%\u00e2\u00e3\u00cf\u00d3\n');
+    for (var i = 1; i < this.objs.length; i++) {
+      var o = this.objs[i];
+      if (!o) throw new Error('pdf object ' + i + ' was never set');
+      offsets[i] = len;
+      if (o.stream !== undefined) {
+        var raw = o.stream;
+        var dict = o.dict.replace(/>>\s*$/, '') + ' /Length ' + raw.length + ' >>';
+        push(i + ' 0 obj\n' + dict + '\nstream\n' + raw + '\nendstream\nendobj\n');
+      } else {
+        push(i + ' 0 obj\n' + o + '\nendobj\n');
+      }
+    }
+    var xrefAt = len;
+    var n = this.objs.length;
+    push('xref\n0 ' + n + '\n0000000000 65535 f \n');
+    for (var j = 1; j < n; j++) {
+      push(('0000000000' + offsets[j]).slice(-10) + ' 00000 n \n');
+    }
+    push('trailer\n<< /Size ' + n + ' /Root ' + self.root + ' 0 R /Info ' + self.info + ' 0 R >>\nstartxref\n' + xrefAt + '\n%%EOF\n');
+    return chunks.join('');
+  };
+
+  function toBytes(str) {
+    var out = new Uint8Array(str.length);
+    for (var i = 0; i < str.length; i++) out[i] = str.charCodeAt(i) & 0xff;
+    return out;
+  }
+
+  /* ---------------- page drawing helpers ---------------- */
+  function Page(writer, pageRef) {
+    this.writer = writer;
+    this.ref = pageRef;
+    this.ops = [];
+    this.annots = [];
+  }
+
+  Page.prototype.text = function (x, y, s, size, color, font) {
+    size = size === undefined ? 9 : size;
+    color = color || INK;
+    font = font || 'helv';
+    s = asciiText(s);
+    if (!s) return;
+    this.ops.push('q BT /' + font + ' ' + fmt(size) + ' Tf ' + rgb(color) + ' rg 1 0 0 1 ' + fmt(x) + ' ' + fmt(Y(y)) + ' Tm (' + esc(s) + ') Tj ET Q');
+  };
+
+  Page.prototype.rightText = function (x1, y, s, size, color, font) {
+    s = asciiText(s);
+    var w = textWidth(s, font || 'helv', size);
+    this.text(x1 - w, y, s, size, color, font);
+  };
+
+  Page.prototype.rectPath = function (x0, y0, x1, y1, radius) {
+    // coordinates already in PDF space
+    if (!radius) return fmt(x0) + ' ' + fmt(y0) + ' ' + fmt(x1 - x0) + ' ' + fmt(y1 - y0) + ' re';
+    var w = x1 - x0, h = y1 - y0;
+    var r = Math.min(radius * Math.min(w, h), Math.min(w, h) / 2);
+    var k = 0.5523 * r;
+    var p = [];
+    p.push(fmt(x0 + r) + ' ' + fmt(y0) + ' m');
+    p.push(fmt(x1 - r) + ' ' + fmt(y0) + ' l');
+    p.push(fmt(x1 - r + k) + ' ' + fmt(y0) + ' ' + fmt(x1) + ' ' + fmt(y0 + r - k) + ' ' + fmt(x1) + ' ' + fmt(y0 + r) + ' c');
+    p.push(fmt(x1) + ' ' + fmt(y1 - r) + ' l');
+    p.push(fmt(x1) + ' ' + fmt(y1 - r + k) + ' ' + fmt(x1 - r + k) + ' ' + fmt(y1) + ' ' + fmt(x1 - r) + ' ' + fmt(y1) + ' c');
+    p.push(fmt(x0 + r) + ' ' + fmt(y1) + ' l');
+    p.push(fmt(x0 + r - k) + ' ' + fmt(y1) + ' ' + fmt(x0) + ' ' + fmt(y1 - r + k) + ' ' + fmt(x0) + ' ' + fmt(y1 - r) + ' c');
+    p.push(fmt(x0) + ' ' + fmt(y0 + r) + ' l');
+    p.push(fmt(x0) + ' ' + fmt(y0 + r - k) + ' ' + fmt(x0 + r - k) + ' ' + fmt(y0) + ' ' + fmt(x0 + r) + ' ' + fmt(y0) + ' c');
+    p.push('h');
+    return p.join(' ');
+  };
+
+  // rect in top-down coordinates: [x0, y0, x1, y1]
+  Page.prototype.shapeRect = function (rect, opts) {
+    opts = opts || {};
+    var x0 = rect[0], y0 = Y(rect[3]), x1 = rect[2], y1 = Y(rect[1]);
+    var path = this.rectPath(x0, y0, x1, y1, opts.radius || 0);
+    var ops = ['q'];
+    if (opts.fill) ops.push(rgb(opts.fill) + ' rg');
+    if (opts.color) ops.push(rgb(opts.color) + ' RG ' + fmt(opts.width || 1) + ' w');
+    ops.push(path);
+    ops.push(opts.fill && opts.color ? 'B' : (opts.fill ? 'f' : 'S'));
+    ops.push('Q');
+    this.ops.push(ops.join(' '));
+  };
+
+  Page.prototype.line = function (x0, y0, x1, y1, color, width) {
+    this.ops.push('q ' + rgb(color) + ' RG ' + fmt(width) + ' w ' + fmt(x0) + ' ' + fmt(Y(y0)) + ' m ' + fmt(x1) + ' ' + fmt(Y(y1)) + ' l S Q');
+  };
+
+  Page.prototype.field = function (name, value, rect, opts) {
+    opts = opts || {};
+    var size = opts.size === undefined ? 9 : opts.size;
+    var border = opts.border || FIELD_LINE;
+    var fill = opts.fill || FIELD_FILL;
+    var textColor = opts.textColor || INK;
+    var borderW = opts.borderW === undefined ? 0.6 : opts.borderW;
+    var val = asciiText(value);
+    var x0 = rect[0], top = rect[1], x1 = rect[2], y1_td = rect[3];
+    var w = x1 - x0, h = y1_td - top;
+    var pdftop = Y(top), pdfbottom = Y(y1_td);
+
+    // appearance stream for the widget (background, border, value)
+    var ty = (h - 0.6 * size) / 2;
+    var b2 = borderW / 2;
+    var apOps = [
+      '/Tx BMC', 'q',
+      rgb(fill) + ' rg', '0 0 ' + fmt(w) + ' ' + fmt(h) + ' re', 'f',
+      fmt(borderW) + ' w', rgb(border) + ' RG',
+      fmt(b2) + ' ' + fmt(b2) + ' ' + fmt(w - borderW) + ' ' + fmt(h - borderW) + ' re', 's',
+      fmt(b2 + 0.3) + ' ' + fmt(b2 + 0.3) + ' ' + fmt(w - borderW - 0.6) + ' ' + fmt(h - borderW - 0.6) + ' re', 'W', 'n',
+      'BT', rgb(textColor) + ' rg', '1.2 ' + fmt(ty) + ' Td', '/Helv ' + fmt(size) + ' Tf',
+      '(' + esc(val) + ') Tj', 'ET', 'Q', 'EMC'
+    ];
+    if (!val) apOps.splice(apOps.length - 3, 3); // no value text -> skip BT..ET body
+    var apStream = apOps.join('\n') + '\n';
+
+    var writer = this.writer;
+    var apRef = writer.add({
+      dict: '<< /Type /XObject /Subtype /Form /BBox [0 0 ' + fmt(w) + ' ' + fmt(h) + '] /Matrix [1 0 0 1 0 0] /Resources << /Font << /Helv ' + writer.fontHelv + ' 0 R >> >> >>',
+      stream: apStream
+    });
+
+    var fieldRef = writer.alloc();
+    var widgetRef = writer.add(
+      '<< /Type /Annot /Subtype /Widget /P ' + this.ref + ' 0 R /Parent ' + fieldRef + ' 0 R ' +
+      '/Rect [' + fmt(x0) + ' ' + fmt(pdfbottom) + ' ' + fmt(x1) + ' ' + fmt(pdftop) + '] ' +
+      '/MK << /BG [' + rgb(fill) + '] /BC [' + rgb(border) + '] >> ' +
+      '/F 4 /BS << /S /S /W ' + fmt(borderW) + ' >> ' +
+      '/AP << /N ' + apRef + ' 0 R >> >>'
+    );
+    writer.set(fieldRef,
+      '<< /T (' + esc(name) + ') /Kids [' + widgetRef + ' 0 R] /FT /Tx /Ff 0 ' +
+      '/DA (' + rgb(textColor) + ' rg /Helv ' + fmt(size) + ' Tf) ' +
+      '/V (' + esc(val) + ') >>');
+    this.annots.push(widgetRef);
+    writer.fields.push(fieldRef);
+  };
+
+  /* ---------------- sheet layout (port of build_pdf.py) ---------------- */
+  function drawTeamCard(page, idx, team, top) {
+    var n = idx + 1;
+    var title = team.title || '';
+    var tag = String(team.tag || '').trim();
+    var rows = team.players || [];
+    var note = team.note || '';
+    var card = [ML, top, ML + CONTENT_W, top + TEAM_CARD_H];
+    page.shapeRect(card, { color: CARD_BORDER, fill: [1, 1, 1], width: 0.9, radius: 0.04 });
+
+    var tagX0;
+    if (tag) {
+      var tagTxt = asciiText(tag);
+      var tw = textWidth(tagTxt, 'hebo', 6.8);
+      var tagX1 = card[2] - 8;
+      tagX0 = tagX1 - tw - 10;
+      var isKim = tagTxt.toUpperCase() === 'KIM';
+      page.shapeRect([tagX0, top + 6, tagX1, top + 18], { fill: isKim ? GREEN_BG : AMBER_BG });
+      page.text(tagX0 + 5, top + 15.3, tagTxt, 6.8, isKim ? GREEN : AMBER, 'hebo');
+    } else {
+      tagX0 = card[2] - 8;
+    }
+
+    page.field('team' + n + '_title', title, [ML + 8, top + 5, tagX0 - 6, top + 22], { size: 10 });
+
+    for (var r = 0; r < 4; r++) {
+      var p = r < rows.length && rows[r] ? rows[r] : {};
+      var ry = top + 25 + r * 17;
+      page.field('team' + n + '_p' + (r + 1) + '_name', p.name || '', [ML + 8, ry, ML + 8 + 386, ry + 15], { size: 9 });
+      page.field('team' + n + '_p' + (r + 1) + '_phone', p.phone || '', [ML + 8 + 392, ry, ML + CONTENT_W - 8, ry + 15], { size: 9 });
+    }
+
+    var ny = top + 94;
+    page.field('team' + n + '_note', note, [ML + 8, ny, ML + CONTENT_W - 8, ny + 13], {
+      size: 7, border: NOTE_LINE, fill: NOTE_FILL, textColor: MUTED
+    });
+  }
+
+  function drawOpenItems(page, items, top, bottom, heading) {
+    page.shapeRect([ML, top, ML + CONTENT_W, bottom], { fill: ITEMS_FILL });
+    page.line(ML, top, ML, bottom, GREEN, 2.5);
+    page.text(ML + 10, top + 12, heading, 9.5, INK, 'hebo');
+    var lines = [];
+    for (var i = 0; i < items.length; i++) {
+      if (String(items[i]).trim()) lines.push(asciiText(items[i]));
+    }
+    if (!lines.length) {
+      page.text(ML + 10, top + 24, 'None', 7.4, MUTED);
+      return;
+    }
+    var availW = CONTENT_W - 20;
+    var availH = bottom - (top + 24) - 4;
+    var spacing = Math.min(9.6, availH / Math.max(1, lines.length - 1));
+    var size = Math.min(7.4, Math.max(5.0, spacing - 1.2));
+    var yy = top + 24;
+    for (var k = 0; k < lines.length; k++) {
+      var sz = fitSize(lines[k], size, availW, 'helv', 4.6);
+      page.text(ML + 10, yy, lines[k], sz, INK);
+      yy += spacing;
+    }
+  }
+
+  function drawBenchBox(page, entries, top, bottom, continued, startIndex) {
+    page.shapeRect([ML, top, ML + CONTENT_W, bottom], { color: CARD_BORDER, fill: [1, 1, 1], width: 0.9, radius: 0.04 });
+    var heading = continued ? 'Bench (continued)' : 'Bench - next alternates if someone drops out';
+    page.text(ML + 10, top + 14, heading, 9.5, INK, 'hebo');
+    var colX = [ML + 10, ML + 10 + 268];
+    var rowY0 = top + 22;
+    var rowsFit = Math.min(BENCH_ROWS_PER_COL, Math.max(0, Math.floor((bottom - rowY0 - 4) / 17)));
+    var cap = rowsFit * BENCH_COLS;
+    var drawn = 0;
+    var count = Math.min(entries.length, cap);
+    for (var i = 0; i < count; i++) {
+      var col = rowsFit ? Math.floor(i / rowsFit) : 0;
+      var row = rowsFit ? i % rowsFit : 0;
+      var x0 = colX[col];
+      var ry = rowY0 + row * 17;
+      var n = startIndex + i + 1;
+      page.field('bench' + n + '_name', entries[i].name || '', [x0, ry, x0 + 150, ry + 14], { size: 8.5 });
+      page.field('bench' + n + '_phone', entries[i].phone || '', [x0 + 154, ry, x0 + 254, ry + 14], { size: 8.5 });
+      drawn++;
+    }
+    return { left: entries.slice(drawn), drawn: drawn };
+  }
+
+  function pageHeaderFirst(page, event) {
+    page.text(ML, 52, event.title || '', 16, INK, 'hebo');
+    var sub = event.subtitle || '';
+    page.text(ML, 70, sub, fitSize(sub, 10.5, CONTENT_W, 'hebo'), GREEN, 'hebo');
+    var keys = ['meta1', 'meta2'];
+    for (var i = 0; i < keys.length; i++) {
+      var s = event[keys[i]] || '';
+      if (s) page.text(ML, 85 + i * 13, s, fitSize(s, 8.0, CONTENT_W, 'helv'), MUTED);
+    }
+    page.line(ML, 104, ML + CONTENT_W, 104, GREEN, 2);
+    return 110;
+  }
+
+  function pageHeaderContinued(page, event) {
+    page.text(ML, 40, (event.title || '') + '  (continued)', 11.5, INK, 'hebo');
+    var s = event.meta_continued || '';
+    if (s) page.text(ML, 53, s, fitSize(s, 7.6, CONTENT_W, 'helv'), MUTED);
+    return 60;
+  }
+
+  function buildPdf(data) {
+    data = data || {};
+    var event = data.event || {};
+    var teams = data.teams || [];
+    var openItems = [];
+    var rawItems = data.open_items || [];
+    for (var oi = 0; oi < rawItems.length; oi++) {
+      if (String(rawItems[oi]).trim()) openItems.push(rawItems[oi]);
+    }
+    var benchLeft = (data.bench || []).slice();
+    var footerVenue = event.footer_venue || '';
+    var footerLabel = event.footer_label || '';
+    var oiHeading = data.open_items_title || 'Open items';
+
+    var chunks = [];
+    for (var i = 0; i < teams.length; i += TEAMS_PER_PAGE) chunks.push(teams.slice(i, i + TEAMS_PER_PAGE));
+    if (!chunks.length) chunks.push([]);
+    var nPages = chunks.length;
+    var footerMeta = (footerVenue || footerLabel) ? ('  |  ' + footerVenue + '  |  ' + footerLabel) : '';
+
+    var writer = new Writer();
+    writer.fields = [];
+    var catalogRef = writer.alloc();
+    var pagesRef = writer.alloc();
+    var infoRef = writer.alloc();
+    writer.root = catalogRef; writer.info = infoRef;
+    var fontHelv = writer.add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    var fontHelvB = writer.add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    writer.fontHelv = fontHelv;
+
+    var pages = [];
+    var benchDrawn = 0;
+
+    for (var pi = 0; pi < nPages; pi++) {
+      var chunk = chunks[pi];
+      var first = pi === 0, last = pi === nPages - 1;
+      var pageRef = writer.alloc();
+      var page = new Page(writer, pageRef);
+      var top = first ? pageHeaderFirst(page, event) : pageHeaderContinued(page, event);
+      for (var j = 0; j < chunk.length; j++) {
+        drawTeamCard(page, pi * TEAMS_PER_PAGE + j, chunk[j], top);
+        top += TEAM_CARD_H + TEAM_GAP;
+      }
+      if (first) {
+        var oiTop = top + 8;
+        if (last && benchLeft.length && (BOTTOM_Y - oiTop) >= 230) {
+          var oiH = openItems.length ? Math.max(48, 24 + openItems.length * 9.6 + 6) : 48;
+          var oiBottom = Math.min(BOTTOM_Y - 126, oiTop + oiH);
+          drawOpenItems(page, openItems, oiTop, oiBottom, oiHeading);
+          var r1 = drawBenchBox(page, benchLeft, oiBottom + 6, BOTTOM_Y, false, benchDrawn);
+          benchLeft = r1.left; benchDrawn += r1.drawn;
+        } else {
+          drawOpenItems(page, openItems, oiTop, BOTTOM_Y, oiHeading);
+        }
+      } else if (last && benchLeft.length) {
+        var r2 = drawBenchBox(page, benchLeft, top + 2, BOTTOM_Y, false, benchDrawn);
+        benchLeft = r2.left; benchDrawn += r2.drawn;
+      }
+      pages.push(page);
+    }
+
+    while (benchLeft.length) {
+      var pageRef2 = writer.alloc();
+      var bp = new Page(writer, pageRef2);
+      var btop = pageHeaderContinued(bp, event);
+      var r3 = drawBenchBox(bp, benchLeft, btop, BOTTOM_Y, true, benchDrawn);
+      benchLeft = r3.left; benchDrawn += r3.drawn;
+      pages.push(bp);
+    }
+
+    var total = pages.length;
+    for (var f = 0; f < total; f++) {
+      pages[f].rightText(PAGE_W - MR, FOOT_Y, 'Page ' + (f + 1) + ' of ' + total + footerMeta, 6.8, MUTED);
+    }
+
+    var pageRefs = [];
+    for (var p2 = 0; p2 < total; p2++) {
+      var pg = pages[p2];
+      var contentRef = writer.add({ dict: '<< >>', stream: pg.ops.join('\n') + '\n' });
+      writer.set(pg.ref,
+        '<< /Type /Page /MediaBox [0 0 ' + PAGE_W + ' ' + PAGE_H + '] /Rotate 0 ' +
+        '/Resources << /Font << /helv ' + fontHelv + ' 0 R /hebo ' + fontHelvB + ' 0 R >> >> ' +
+        '/Parent ' + pagesRef + ' 0 R /Contents ' + contentRef + ' 0 R' +
+        (pg.annots.length ? ' /Annots [' + pg.annots.map(function (r) { return r + ' 0 R'; }).join(' ') + ']' : '') + ' >>');
+      pageRefs.push(pg.ref);
+    }
+
+    writer.set(pagesRef, '<< /Type /Pages /Kids [' + pageRefs.map(function (r) { return r + ' 0 R'; }).join(' ') + '] /Count ' + total + ' >>');
+
+    var acroRef = writer.add(
+      '<< /Fields [' + writer.fields.map(function (r) { return r + ' 0 R'; }).join(' ') + '] ' +
+      '/NeedAppearances false ' +
+      '/DR << /Font << /Helv ' + fontHelv + ' 0 R >> >> ' +
+      '/DA (/Helv 0 Tf 0 g) >>');
+    writer.set(catalogRef, '<< /Type /Catalog /Pages ' + pagesRef + ' 0 R /AcroForm ' + acroRef + ' 0 R >>');
+    writer.set(infoRef, '<< /Producer (MLP Team Sheet) /Creator (MLP Team Sheet) >>');
+
+    return toBytes(writer.toString());
+  }
+
+  function slugify(s) {
+    s = asciiText(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return s || 'team-sheet';
+  }
+
+  function exportName(event) {
+    event = event || {};
+    var name = slugify(event.file_name || event.title || 'team-sheet');
+    if (name.slice(-4) === '.pdf') name = name.slice(0, -4);
+    return name + '.pdf';
+  }
+
+  return {
+    buildPdf: buildPdf,
+    slugify: slugify,
+    exportName: exportName,
+    asciiText: asciiText,
+    textWidth: textWidth,
+    fitSize: fitSize
+  };
+});
+
+</script>
+<script>
+/* MLP Team Sheet - editor client. Mirrors build_pdf.py layout for the preview. */
+'use strict';
+
+const PAGE_W = 612, PAGE_H = 792, ML = 36, CONTENT_W = 540;
+const CARD_H = 112, CARD_GAP = 5, PER_PAGE = 5, BOTTOM_Y = 772;
+const BENCH_CAP = 10, BENCH_ROWS = 5, BENCH_COLS = 2;
+
+// Standalone single-file build sets window.MLP_STANDALONE = {seed, storageKey}
+// before this script runs: then state lives in localStorage and the PDF is built
+// in the browser by MLPPdf (web/pdf.js) instead of POSTing to the local server.
+const STANDALONE = typeof window.MLP_STANDALONE !== 'undefined';
+const STANDALONE_CFG = STANDALONE ? window.MLP_STANDALONE : null;
+
+let state = null;
+let saveTimer = null;
+let saveSeq = 0;
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ---------------- state ---------------- */
+function blankPlayer() { return { name: '', phone: '', gender: '' }; }
+function blankTeam(n) { return { title: '', tag: '', note: '', players: [blankPlayer(), blankPlayer(), blankPlayer(), blankPlayer()] }; }
+
+function normState(d) {
+  d = d && typeof d === 'object' ? d : {};
+  const ev = d.event && typeof d.event === 'object' ? d.event : {};
+  const event = {};
+  for (const k of ['title', 'subtitle', 'meta1', 'meta2', 'meta_continued', 'footer_venue', 'footer_label', 'file_name']) {
+    event[k] = String(ev[k] ?? '');
+  }
+  const teams = (Array.isArray(d.teams) ? d.teams : []).map((t) => {
+    const players = [];
+    for (let i = 0; i < 4; i++) {
+      const p = (t && Array.isArray(t.players) && t.players[i]) || {};
+      players.push({
+        name: String(p.name ?? ''),
+        phone: String(p.phone ?? ''),
+        gender: p.gender === 'M' || p.gender === 'W' ? p.gender : '',
+      });
+    }
+    return { title: String((t && t.title) ?? ''), tag: String((t && t.tag) ?? ''), note: String((t && t.note) ?? ''), players };
+  });
+  const bench = (Array.isArray(d.bench) ? d.bench : []).map((b) => ({
+    name: String((b && b.name) ?? ''), phone: String((b && b.phone) ?? ''),
+  }));
+  const open_items = (Array.isArray(d.open_items) ? d.open_items : []).map(String);
+  const open_items_title = String(d.open_items_title ?? 'Open items');
+  return { event, teams, bench, open_items, open_items_title };
+}
+
+function phoneMissing(p) {
+  const ph = (p.phone || '').trim();
+  return !ph || ph.startsWith('(');
+}
+
+/* ---------------- persistence ---------------- */
+function scheduleSave() {
+  $('#save-state').textContent = 'Saving…';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    const seq = ++saveSeq;
+    if (STANDALONE) {
+      try {
+        localStorage.setItem(STANDALONE_CFG.storageKey, JSON.stringify(state));
+        if (seq === saveSeq) $('#save-state').textContent = 'Saved';
+      } catch (e) {
+        if (seq === saveSeq) $('#save-state').textContent = 'Save failed';
+      }
+      return;
+    }
+    try {
+      const r = await fetch('/api/state', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state }),
+      });
+      if (!r.ok) throw new Error('save failed');
+      if (seq === saveSeq) $('#save-state').textContent = 'Saved';
+    } catch (e) {
+      if (seq === saveSeq) $('#save-state').textContent = 'Save failed';
+    }
+  }, 450);
+}
+
+/* ---------------- toast ---------------- */
+let toastTimer = null;
+function toast(msg, isError = false) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.toggle('error', !!isError);
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3800);
+}
+
+/* ---------------- confirm dialog ---------------- */
+function confirmDialog(title, line, okLabel = 'Confirm') {
+  return new Promise((resolve) => {
+    const dlg = document.createElement('dialog');
+    dlg.style.cssText = 'border:0;border-radius:12px;padding:0;box-shadow:0 12px 40px rgba(16,24,40,.25);max-width:360px;width:90vw;';
+    dlg.innerHTML = `
+      <form method="dialog" style="padding:18px 20px;">
+        <h3 style="margin:0 0 6px;font-size:15px;">${esc(title)}</h3>
+        <p style="margin:0 0 16px;color:#6b6b73;font-size:13px;">${esc(line)}</p>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button value="cancel" class="btn" type="submit">Cancel</button>
+          <button value="ok" class="btn primary" type="submit">${esc(okLabel)}</button>
+        </div>
+      </form>`;
+    document.body.appendChild(dlg);
+    dlg.addEventListener('close', () => { const ok = dlg.returnValue === 'ok'; dlg.remove(); resolve(ok); });
+    dlg.showModal();
+  });
+}
+
+/* ---------------- editor rendering ---------------- */
+function renderEventInputs() {
+  $$('[data-ev]').forEach((inp) => { inp.value = state.event[inp.dataset.ev] ?? ''; });
+  $('#open-items').value = state.open_items.join('\n');
+  $('#open-items-title').value = state.open_items_title || '';
+}
+
+function renderTeams() {
+  const list = $('#team-list');
+  list.innerHTML = '';
+  state.teams.forEach((t, ti) => {
+    const card = document.createElement('div');
+    card.className = 'team-card';
+    card.dataset.ti = String(ti);
+    const known = ['', 'KIM', 'PROPOSED'];
+    card.innerHTML = `
+      <div class="team-card-head">
+        <span class="team-num">#${ti + 1}</span>
+        <input class="team-title" data-role="title" placeholder="Team ${ti + 1} - name" value="${esc(t.title)}" aria-label="Team ${ti + 1} title">
+        <select class="tag-select" data-role="tag" aria-label="Team ${ti + 1} tag">
+          <option value="">No tag</option>
+          <option value="KIM">KIM</option>
+          <option value="PROPOSED">PROPOSED</option>
+          ${!known.includes(t.tag) && t.tag ? `<option value="${esc(t.tag)}">${esc(t.tag)}</option>` : ''}
+        </select>
+        <div class="team-actions">
+          <button class="icon-btn" data-act="up" type="button" title="Move up" aria-label="Move team ${ti + 1} up" ${ti === 0 ? 'disabled' : ''}>↑</button>
+          <button class="icon-btn" data-act="down" type="button" title="Move down" aria-label="Move team ${ti + 1} down" ${ti === state.teams.length - 1 ? 'disabled' : ''}>↓</button>
+          <button class="icon-btn" data-act="dup" type="button" title="Duplicate team" aria-label="Duplicate team ${ti + 1}">⧉</button>
+          <button class="icon-btn danger" data-act="del" type="button" title="Remove team" aria-label="Remove team ${ti + 1}">✕</button>
+        </div>
+      </div>
+      ${t.players.map((p, pi) => `
+        <div class="player-row${phoneMissing(p) && p.name.trim() ? ' phone-needed' : ''}">
+          <span class="slot">${pi + 1}</span>
+          <input data-p="name" data-pi="${pi}" placeholder="Player name" value="${esc(p.name)}" aria-label="Team ${ti + 1} player ${pi + 1} name">
+          <input data-p="phone" data-pi="${pi}" placeholder="Phone" value="${esc(p.phone)}" aria-label="Team ${ti + 1} player ${pi + 1} phone">
+          <select class="gender" data-p="gender" data-pi="${pi}" aria-label="Team ${ti + 1} player ${pi + 1} gender">
+            <option value="" ${p.gender === '' ? 'selected' : ''}>—</option>
+            <option value="M" ${p.gender === 'M' ? 'selected' : ''}>M</option>
+            <option value="W" ${p.gender === 'W' ? 'selected' : ''}>W</option>
+          </select>
+        </div>`).join('')}
+      <input class="team-note" data-role="note" placeholder="Note shown under the team" value="${esc(t.note)}" aria-label="Team ${ti + 1} note">
+    `;
+    if (t.tag && !known.includes(t.tag)) card.querySelector('.tag-select').value = t.tag;
+    list.appendChild(card);
+  });
+}
+
+function renderBench() {
+  const list = $('#bench-list');
+  list.innerHTML = '';
+  state.bench.forEach((b, bi) => {
+    const row = document.createElement('div');
+    row.className = 'bench-row';
+    row.dataset.bi = String(bi);
+    row.innerHTML = `
+      <input data-bf="name" placeholder="Name" value="${esc(b.name)}" aria-label="Bench ${bi + 1} name">
+      <input data-bf="phone" placeholder="Phone" value="${esc(b.phone)}" aria-label="Bench ${bi + 1} phone">
+      <button class="icon-btn danger" data-bact="del" type="button" title="Remove bench player" aria-label="Remove bench player ${bi + 1}">✕</button>`;
+    list.appendChild(row);
+  });
+}
+
+/* ---------------- tiles + context ---------------- */
+function renderTiles() {
+  const teams = state.teams;
+  const placed = teams.reduce((n, t) => n + t.players.filter((p) => p.name.trim()).length, 0);
+  let fmt = 0, phones = 0;
+  for (const t of teams) {
+    const m = t.players.filter((p) => p.gender === 'M').length;
+    const w = t.players.filter((p) => p.gender === 'W').length;
+    if (m !== 2 || w !== 2) fmt++;
+    phones += t.players.filter((p) => p.name.trim() && phoneMissing(p)).length;
+  }
+  $('#tile-teams').textContent = String(teams.length);
+  $('#tile-spots').textContent = String(placed);
+  $('#tile-format').textContent = String(fmt);
+  $('#tile-format').parentElement.classList.toggle('alert', fmt > 0);
+  $('#tile-phones').textContent = String(phones);
+  $('#tile-bench').textContent = String(state.bench.length);
+  const ctx = state.event.subtitle || state.event.title || 'Team draft and editable PDF export';
+  $('#context-line').textContent = ctx;
+  document.title = state.event.title ? `${state.event.title} · MLP Team Sheet` : 'MLP Team Sheet';
+}
+
+/* ---------------- preview ---------------- */
+function fitFactor(text, size, maxW) {
+  // approximate Helvetica width: bold ~0.56em, regular ~0.52em per char
+  const w = text.length * size * 0.52;
+  return w > maxW ? Math.max(5.2, size * maxW / w) : size;
+}
+
+function pvCard(team, top) {
+  const tag = (team.tag || '').trim();
+  const isKim = tag.toUpperCase() === 'KIM';
+  const tw = tag.length * 6.8 * 0.6;
+  const chipW = tag ? tw + 10 : 0;
+  const titleW = tag ? 508 - Math.round(tw) : 524;
+  let html = `<div class="pv-card" style="top:${top}px">`;
+  if (tag) html += `<span class="pv-chip ${isKim ? 'kim' : 'prop'}" style="width:${Math.round(chipW - 10)}px">${esc(tag)}</span>`;
+  html += `<div class="pv-field title" style="left:8px;top:5px;width:${Math.round(titleW)}px;height:17px">${esc(team.title)}</div>`;
+  for (let r = 0; r < 4; r++) {
+    const p = team.players[r] || {};
+    const ry = 25 + r * 17;
+    html += `<div class="pv-field" style="left:8px;top:${ry}px;width:386px;height:15px">${esc(p.name)}</div>`;
+    html += `<div class="pv-field" style="left:400px;top:${ry}px;width:132px;height:15px">${esc(p.phone)}</div>`;
+  }
+  html += `<div class="pv-field note" style="left:8px;top:94px;width:524px;height:13px">${esc(team.note)}</div>`;
+  html += '</div>';
+  return html;
+}
+
+function pvItems(items, top, bottom) {
+  const lines = items.filter((s) => String(s).trim());
+  const h = bottom - top;
+  let html = `<div class="pv-items" style="top:${top}px;height:${h}px">`;
+  html += `<h3 style="top:5px">${esc(state.open_items_title || 'Open items')}</h3>`;
+  if (!lines.length) {
+    html += `<div class="item" style="top:18px;color:#6b6b73">None</div>`;
+  } else {
+    const availH = bottom - (top + 24) - 4;
+    const spacing = Math.min(9.6, availH / Math.max(1, lines.length - 1));
+    const size = Math.min(7.4, Math.max(5.0, spacing - 1.2));
+    lines.forEach((line, i) => {
+      const sz = Math.min(size, fitFactor(line, size, CONTENT_W - 20));
+      html += `<div class="item" style="top:${(24 + i * spacing - sz * 0.8).toFixed(1)}px;font-size:${sz.toFixed(2)}px">${esc(line)}</div>`;
+    });
+  }
+  html += '</div>';
+  return html;
+}
+
+function pvBench(entries, top, bottom, continued) {
+  const rowsFit = Math.min(BENCH_ROWS, Math.max(0, Math.floor((bottom - (top + 22) - 4) / 17)));
+  const cap = rowsFit * BENCH_COLS;
+  let html = `<div class="pv-bench" style="top:${top}px;height:${bottom - top}px">`;
+  html += `<h3>${continued ? 'Bench (continued)' : 'Bench - next alternates if someone drops out'}</h3>`;
+  entries.slice(0, cap).forEach((b, i) => {
+    const col = Math.floor(i / rowsFit), row = i % rowsFit;
+    const x0 = 10 + col * 268, ry = 22 + row * 17;
+    html += `<div class="pv-field" style="left:${x0}px;top:${ry}px;width:150px;height:14px">${esc(b.name)}</div>`;
+    html += `<div class="pv-field" style="left:${x0 + 154}px;top:${ry}px;width:100px;height:14px">${esc(b.phone)}</div>`;
+  });
+  html += '</div>';
+  return html;
+}
+
+function buildPreviewPages() {
+  const ev = state.event;
+  const teams = state.teams;
+  const chunks = [];
+  for (let i = 0; i < teams.length; i += PER_PAGE) chunks.push(teams.slice(i, i + PER_PAGE));
+  if (!chunks.length) chunks.push([]);
+
+  let benchLeft = state.bench.slice();
+  const pageHtmls = [];
+  const n = chunks.length;
+
+  for (let pi = 0; pi < n; pi++) {
+    const chunk = chunks[pi];
+    const first = pi === 0, last = pi === n - 1;
+    let html = '';
+    let top;
+    if (first) {
+      const subSize = fitFactor(ev.subtitle || '', 10.5, CONTENT_W);
+      const m1 = fitFactor(ev.meta1 || '', 8, CONTENT_W);
+      const m2 = fitFactor(ev.meta2 || '', 8, CONTENT_W);
+      html += `<div class="pv-title" style="top:${52 - 16 * 0.78}px;font-size:16px">${esc(ev.title)}</div>`;
+      html += `<div class="pv-sub" style="top:${70 - subSize * 0.78}px;font-size:${subSize}px;white-space:nowrap">${esc(ev.subtitle)}</div>`;
+      if (ev.meta1) html += `<div class="pv-meta" style="top:${85 - m1 * 0.78}px;font-size:${m1}px;white-space:nowrap">${esc(ev.meta1)}</div>`;
+      if (ev.meta2) html += `<div class="pv-meta" style="top:${98 - m2 * 0.78}px;font-size:${m2}px;white-space:nowrap">${esc(ev.meta2)}</div>`;
+      html += `<div class="pv-rule" style="top:103px"></div>`;
+      top = 110;
+    } else {
+      const cm = fitFactor(ev.meta_continued || '', 7.6, CONTENT_W);
+      html += `<div class="pv-title" style="top:${40 - 11.5 * 0.78}px;font-size:11.5px">${esc(ev.title)}  (continued)</div>`;
+      if (ev.meta_continued) html += `<div class="pv-meta" style="top:${53 - cm * 0.78}px;font-size:${cm}px;white-space:nowrap">${esc(ev.meta_continued)}</div>`;
+      top = 60;
+    }
+    chunk.forEach((team, j) => {
+      html += pvCard(team, top);
+      top += CARD_H + CARD_GAP;
+    });
+
+    if (first) {
+      const oiTop = top + 8;
+      if (last && benchLeft.length && (BOTTOM_Y - oiTop) >= 230) {
+        const oiH = Math.max(48, 24 + state.open_items.filter((s) => String(s).trim()).length * 9.6 + 6);
+        const oiBottom = Math.min(BOTTOM_Y - 126, oiTop + oiH);
+        html += pvItems(state.open_items, oiTop, oiBottom);
+        html += pvBench(benchLeft, oiBottom + 6, BOTTOM_Y, false);
+        benchLeft = benchLeft.slice(BENCH_CAP);
+      } else {
+        html += pvItems(state.open_items, oiTop, BOTTOM_Y);
+      }
+    } else if (last && benchLeft.length) {
+      html += pvBench(benchLeft, top + 2, BOTTOM_Y, false);
+      benchLeft = benchLeft.slice(BENCH_CAP);
+    }
+    pageHtmls.push(html);
+  }
+
+  while (benchLeft.length) {
+    let html = `<div class="pv-title" style="top:${40 - 11.5 * 0.78}px;font-size:11.5px">${esc(ev.title)}  (continued)</div>`;
+    if (ev.meta_continued) html += `<div class="pv-meta" style="top:${53 - 7.6 * 0.78}px;font-size:7.6px;white-space:nowrap">${esc(ev.meta_continued)}</div>`;
+    html += pvBench(benchLeft, 60, BOTTOM_Y, true);
+    benchLeft = benchLeft.slice(BENCH_CAP);
+    pageHtmls.push(html);
+  }
+
+  const total = pageHtmls.length;
+  const footMeta = (ev.footer_venue || ev.footer_label) ? `  |  ${ev.footer_venue}  |  ${ev.footer_label}` : '';
+  return pageHtmls.map((h, i) => `${h}<div class="pv-footer">Page ${i + 1} of ${total}${esc(footMeta)}</div>`);
+}
+
+function renderPreview() {
+  const pages = buildPreviewPages();
+  const host = $('#pages');
+  host.innerHTML = pages.map((inner) => `<div class="page-wrap"><div class="page">${inner}</div></div>`).join('');
+  $('#page-count').textContent = pages.length === 1 ? '1 page' : `${pages.length} pages`;
+  scalePages();
+}
+
+function scalePages() {
+  $$('.page-wrap').forEach((wrap) => {
+    const w = wrap.clientWidth || 612;
+    const scale = Math.min(1.15, w / PAGE_W);
+    const page = wrap.querySelector('.page');
+    page.style.transform = `scale(${scale})`;
+    wrap.style.height = `${Math.round(PAGE_H * scale)}px`;
+  });
+}
+
+function refreshDerived() {
+  renderTiles();
+  renderPreview();
+}
+
+/* ---------------- editor events ---------------- */
+function bindEventInputs() {
+  $$('[data-ev]').forEach((inp) => {
+    inp.addEventListener('input', () => {
+      state.event[inp.dataset.ev] = inp.value;
+      refreshDerived();
+      scheduleSave();
+    });
+  });
+  $('#open-items').addEventListener('input', (e) => {
+    state.open_items = e.target.value.split('\n');
+    refreshDerived();
+    scheduleSave();
+  });
+  $('#open-items-title').addEventListener('input', (e) => {
+    state.open_items_title = e.target.value;
+    refreshDerived();
+    scheduleSave();
+  });
+}
+
+function bindTeamList() {
+  const list = $('#team-list');
+  list.addEventListener('input', (e) => {
+    const card = e.target.closest('.team-card');
+    if (!card) return;
+    const ti = Number(card.dataset.ti);
+    const t = state.teams[ti];
+    if (!t) return;
+    if (e.target.dataset.role === 'title') t.title = e.target.value;
+    else if (e.target.dataset.role === 'note') t.note = e.target.value;
+    else if (e.target.dataset.p) {
+      const pi = Number(e.target.dataset.pi);
+      const p = t.players[pi];
+      if (!p) return;
+      p[e.target.dataset.p] = e.target.value;
+      if (e.target.dataset.p === 'name' || e.target.dataset.p === 'phone') {
+        const row = e.target.closest('.player-row');
+        const other = row.querySelector(e.target.dataset.p === 'phone' ? '[data-p="name"]' : '[data-p="phone"]');
+        const nm = e.target.dataset.p === 'name' ? e.target.value : other.value;
+        const ph = e.target.dataset.p === 'phone' ? e.target.value : other.value;
+        row.classList.toggle('phone-needed', !!nm.trim() && phoneMissing({ phone: ph }));
+      }
+    }
+    refreshDerived();
+    scheduleSave();
+  });
+  list.addEventListener('change', (e) => {
+    if (e.target.dataset.role === 'tag') {
+      const card = e.target.closest('.team-card');
+      const ti = Number(card.dataset.ti);
+      if (state.teams[ti]) { state.teams[ti].tag = e.target.value; refreshDerived(); scheduleSave(); }
+    }
+  });
+  list.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const card = btn.closest('.team-card');
+    const ti = Number(card.dataset.ti);
+    const act = btn.dataset.act;
+    if (act === 'up' && ti > 0) {
+      [state.teams[ti - 1], state.teams[ti]] = [state.teams[ti], state.teams[ti - 1]];
+    } else if (act === 'down' && ti < state.teams.length - 1) {
+      [state.teams[ti + 1], state.teams[ti]] = [state.teams[ti], state.teams[ti + 1]];
+    } else if (act === 'dup') {
+      state.teams.splice(ti + 1, 0, JSON.parse(JSON.stringify(state.teams[ti])));
+    } else if (act === 'del') {
+      const t = state.teams[ti];
+      const hasContent = t.players.some((p) => p.name.trim() || p.phone.trim()) || t.title.trim();
+      if (hasContent) {
+        const ok = await confirmDialog(`Remove Team ${ti + 1}?`, 'Players on this team are removed from the draft.', 'Remove team');
+        if (!ok) return;
+      }
+      state.teams.splice(ti, 1);
+    }
+    renderTeams();
+    refreshDerived();
+    scheduleSave();
+  });
+  $('#btn-add-team').addEventListener('click', () => {
+    state.teams.push(blankTeam(state.teams.length + 1));
+    renderTeams();
+    refreshDerived();
+    scheduleSave();
+    const lastCard = $('#team-list').lastElementChild;
+    if (lastCard) lastCard.querySelector('.team-title').focus();
+  });
+}
+
+function bindBenchList() {
+  const list = $('#bench-list');
+  list.addEventListener('input', (e) => {
+    const row = e.target.closest('.bench-row');
+    if (!row || !e.target.dataset.bf) return;
+    const bi = Number(row.dataset.bi);
+    if (state.bench[bi]) { state.bench[bi][e.target.dataset.bf] = e.target.value; refreshDerived(); scheduleSave(); }
+  });
+  list.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-bact="del"]');
+    if (!btn) return;
+    const row = btn.closest('.bench-row');
+    state.bench.splice(Number(row.dataset.bi), 1);
+    renderBench();
+    refreshDerived();
+    scheduleSave();
+  });
+  $('#btn-add-bench').addEventListener('click', () => {
+    state.bench.push({ name: '', phone: '' });
+    renderBench();
+    refreshDerived();
+    scheduleSave();
+    const rows = $('#bench-list').children;
+    if (rows.length) rows[rows.length - 1].querySelector('input').focus();
+  });
+}
+
+function bindHeader() {
+  $('#btn-export').addEventListener('click', exportPdf);
+  $('#btn-reset').addEventListener('click', async () => {
+    const hosted = STANDALONE && !STANDALONE_CFG.seed;
+    const ok = hosted
+      ? await confirmDialog('Reload the draft from the link?', 'The current draft is replaced by the draft this link carried.', 'Reload draft')
+      : await confirmDialog('Load sample draft?', 'The current draft is replaced by the Dec 27 Sunday League sheet.', 'Load sample');
+    if (!ok) return;
+    if (STANDALONE) {
+      state = normState(JSON.parse(JSON.stringify(BOOT_DRAFT || {})));
+      renderAll();
+      scheduleSave();
+      toast(hosted ? 'Draft reloaded from the link' : 'Sample draft loaded');
+      return;
+    }
+    try {
+      const r = await fetch('/api/reset', { method: 'POST' });
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error || 'reset failed');
+      state = normState(d.state);
+      renderAll();
+      toast('Sample draft loaded');
+    } catch (e) {
+      toast('Reset failed: ' + e.message, true);
+    }
+  });
+  $('#toggle-event').addEventListener('click', () => {
+    const body = $('#event-body');
+    const hidden = body.classList.toggle('collapsed');
+    $('#toggle-event').textContent = hidden ? 'Show' : 'Hide';
+  });
+  window.addEventListener('resize', () => { clearTimeout(window.__rsz); window.__rsz = setTimeout(scalePages, 120); });
+}
+
+async function exportPdf() {
+  const btn = $('#btn-export');
+  btn.disabled = true;
+  const label = btn.textContent;
+  btn.textContent = 'Exporting…';
+  if (STANDALONE) {
+    try {
+      const bytes = window.MLPPdf.buildPdf(state);
+      const fname = window.MLPPdf.exportName(state.event);
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast(`Exported ${fname}`);
+    } catch (e) {
+      toast('Export failed: ' + e.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+    return;
+  }
+  try {
+    const r = await fetch('/api/export', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state }),
+    });
+    if (!r.ok) {
+      let msg = `HTTP ${r.status}`;
+      try { const j = await r.json(); if (j.error) msg = j.error; } catch (_) { /* keep status */ }
+      throw new Error(msg);
+    }
+    const blob = await r.blob();
+    const cd = r.headers.get('Content-Disposition') || '';
+    const m = /filename="([^"]+)"/.exec(cd);
+    const fname = m ? m[1] : 'team-sheet.pdf';
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    $('#save-state').textContent = 'Saved';
+    toast(`Exported ${fname} · saved to exports/`);
+  } catch (e) {
+    toast('Export failed: ' + e.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = label;
+  }
+}
+
+/* ---------------- hosted build: draft carried in the link ----------------
+ * The hosted copy is published without any player data. Opening it with
+ * #d=gz.<base64url(gzip(json))> (or #d=b.<base64url(json)>) loads that draft,
+ * so the people in the draft never live on the public page. */
+let BOOT_DRAFT = null;
+
+function b64uToBytes(s) {
+  const b64 = s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4);
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function draftFromLink() {
+  const m = /[#&]d=([A-Za-z0-9_.\-]+)/.exec(location.hash || '');
+  if (!m) return { draft: null, error: '' };
+  const payload = m[1];
+  try {
+    if (payload.startsWith('gz.')) {
+      if (typeof DecompressionStream === 'undefined') {
+        return { draft: null, error: 'This browser is too old to unpack the draft in the link - update iOS or open it in Chrome.' };
+      }
+      const stream = new Blob([b64uToBytes(payload.slice(3))]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return { draft: JSON.parse(await new Response(stream).text()), error: '' };
+    }
+    if (payload.startsWith('b.')) {
+      return { draft: JSON.parse(new TextDecoder().decode(b64uToBytes(payload.slice(2)))), error: '' };
+    }
+    return { draft: null, error: '' };
+  } catch (e) {
+    return { draft: null, error: 'The draft in this link could not be read: ' + (e.message || e) };
+  }
+}
+
+/* ---------------- boot ---------------- */
+function renderAll() {
+  renderEventInputs();
+  renderTeams();
+  renderBench();
+  refreshDerived();
+}
+
+async function boot() {
+  bindHeader();
+  bindEventInputs();
+  bindTeamList();
+  bindBenchList();
+  if (STANDALONE) {
+    const cfg = STANDALONE_CFG;
+    let linkErr = '';
+    BOOT_DRAFT = cfg.seed || null;               // baked seed (file build) or null (hosted shell)
+    if (!BOOT_DRAFT) {
+      const r = await draftFromLink();
+      if (r.draft) BOOT_DRAFT = r.draft; else linkErr = r.error;
+      $('#btn-reset').textContent = 'Reload draft';
+    }
+    let raw = null;
+    try { raw = localStorage.getItem(cfg.storageKey); } catch (e) { /* storage blocked */ }
+    if (raw) {
+      try {
+        state = normState(JSON.parse(raw));
+      } catch (e) {
+        state = normState(BOOT_DRAFT || {});
+      }
+    } else {
+      state = normState(BOOT_DRAFT || {});
+    }
+    renderAll();
+    $('#save-state').textContent = 'Saved in this browser';
+    if (!BOOT_DRAFT && linkErr) toast(linkErr, true);
+    else if (!BOOT_DRAFT && !raw) toast('Open the full link from the message to load the draft.', true);
+    return;
+  }
+  try {
+    const r = await fetch('/api/state');
+    const d = await r.json();
+    state = normState(d.state);
+  } catch (e) {
+    state = normState({});
+    toast('Could not load state: ' + e.message, true);
+  }
+  renderAll();
+  $('#save-state').textContent = 'Saved';
+}
+
+boot();
+
+</script>
+</body>
+</html>
